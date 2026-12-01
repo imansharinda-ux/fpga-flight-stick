@@ -19,4 +19,10 @@ module adxl362_ctrl (
         .rx(rxd), .busy(busy), .done(done),
         .sclk(sclk), .mosi(mosi), .csn(csn), .miso(miso)
     );
+
+    localparam S_WAIT = 3'd0, S_CFG = 3'd1, S_CFGW = 3'd2, S_RD = 3'd3, S_RDW = 3'd4;
+
+    reg [2:0]  st;
+    reg [19:0] t;
+    reg        configured;
 endmodule
