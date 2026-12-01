@@ -20,6 +20,20 @@ module spi_master (
     reg [5:0]  left;
     reg [1:0]  miso_sync;
 
+    wire tick = (cnt == 8'd49);
+
     always @(posedge clk) miso_sync <= {miso_sync[0], miso};
 
+    always @(posedge clk) begin
+        if (rst) begin
+            st   <= IDLE;
+            csn  <= 1'b1;
+            sclk <= 1'b0;
+            mosi <= 1'b0;
+            busy <= 1'b0;
+            cnt  <= 0;
+        end else begin
+            if (st != IDLE) cnt <= tick ? 8'd0 : cnt + 1'b1;
+        end
+    end
 endmodule
