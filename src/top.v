@@ -11,4 +11,13 @@ module top (
     output wire        ACL_CSN,
     input  wire        ACL_MISO
 );
+    wire clk = CLK100MHZ;
+    wire rst = ~CPU_RESETN;
+
+    wire signed [7:0] ax, ay;
+
+    adxl362_ctrl acc (
+        .clk(clk), .rst(rst), .ax(ax), .ay(ay),
+        .sclk(ACL_SCLK), .mosi(ACL_MOSI), .csn(ACL_CSN), .miso(ACL_MISO)
+    );
 endmodule
