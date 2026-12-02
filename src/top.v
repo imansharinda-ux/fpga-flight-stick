@@ -20,4 +20,18 @@ module top (
         .clk(clk), .rst(rst), .ax(ax), .ay(ay),
         .sclk(ACL_SCLK), .mosi(ACL_MOSI), .csn(ACL_CSN), .miso(ACL_MISO)
     );
+
+    // Limit tilt to +/-32 (about 30 degrees = full stick) and ignore tiny wobbles.
+    function signed [7:0] shape;
+        input signed [7:0] v;
+        begin
+            if      (v >  8'sd32)                 shape =  8'sd32;
+            else if (v < -8'sd32)                 shape = -8'sd32;
+            else if (v > -8'sd4 && v < 8'sd4)     shape =  8'sd0;
+            else                                  shape =  v;
+        end
+    endfunction
+
+    wire signed [7:0] ail = shape(ax);
+    wire signed [7:0] elv = shape(ay);
 endmodule
