@@ -46,6 +46,11 @@ module spi_master (
                     cnt  <= 0;
                     st   <= LEAD;
                 end
+                LEAD: if (tick) begin
+                    sclk <= 1'b1;
+                    rx   <= {rx[30:0], miso_sync[1]};
+                    st   <= HI;
+                end
             endcase
         end
     end
