@@ -40,6 +40,13 @@ module adxl362_ctrl (
                 end else begin
                     t <= t + 1'b1;
                 end
+
+                S_CFG: begin
+                    txd   <= 32'h0A2D_0200;
+                    nbits <= 6'd24;
+                    start <= 1'b1;
+                    st    <= S_CFGW;
+                end
             endcase
         end
     end
