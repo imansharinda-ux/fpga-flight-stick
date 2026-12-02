@@ -25,4 +25,22 @@ module adxl362_ctrl (
     reg [2:0]  st;
     reg [19:0] t;
     reg        configured;
+
+    always @(posedge clk) begin
+        start <= 1'b0;
+        if (rst) begin
+            st         <= S_WAIT;
+            t          <= 0;
+            configured <= 1'b0;
+        end else begin
+            case (st)
+                S_WAIT: if (t == 20'd999_999) begin
+                    t  <= 0;
+                    st <= configured ? S_RD : S_CFG;
+                end else begin
+                    t <= t + 1'b1;
+                end
+            endcase
+        end
+    end
 endmodule
