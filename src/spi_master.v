@@ -34,6 +34,19 @@ module spi_master (
             cnt  <= 0;
         end else begin
             if (st != IDLE) cnt <= tick ? 8'd0 : cnt + 1'b1;
+
+            case (st)
+                IDLE: if (start) begin
+                    sh   <= tx;
+                    left <= nbits;
+                    rx   <= 32'd0;
+                    csn  <= 1'b0;
+                    mosi <= tx[31];
+                    busy <= 1'b1;
+                    cnt  <= 0;
+                    st   <= LEAD;
+                end
+            endcase
         end
     end
 endmodule
