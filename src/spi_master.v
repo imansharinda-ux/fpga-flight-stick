@@ -25,6 +25,7 @@ module spi_master (
     always @(posedge clk) miso_sync <= {miso_sync[0], miso};
 
     always @(posedge clk) begin
+        done <= 1'b0;
         if (rst) begin
             st   <= IDLE;
             csn  <= 1'b1;
@@ -56,7 +57,16 @@ module spi_master (
                     sh   <= sh << 1;
                     mosi <= sh[30];
                     left <= left - 1'b1;
-                    st   <= LEAD;
+                    st   <= (left == 6'd0) ? TAIL : LEAD;
+                end
+                TAIL: if (tick) begin
+                    csn <= 1'b1;
+                    st  <= GAP;
+                end
+                GAP: if (tick) begin
+                    busy <= 1'b0;
+                    done <= 1'b1;
+                    st   <= IDLE;
                 end
             endcase
         end
