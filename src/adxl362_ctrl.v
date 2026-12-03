@@ -47,6 +47,10 @@ module adxl362_ctrl (
                     start <= 1'b1;
                     st    <= S_CFGW;
                 end
+                S_CFGW: if (done) begin
+                    configured <= 1'b1;
+                    st         <= S_WAIT;
+                end
             endcase
         end
     end
