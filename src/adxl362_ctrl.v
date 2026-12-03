@@ -51,6 +51,13 @@ module adxl362_ctrl (
                     configured <= 1'b1;
                     st         <= S_WAIT;
                 end
+
+                S_RD: begin
+                    txd   <= 32'h0B08_0000;
+                    nbits <= 6'd32;
+                    start <= 1'b1;
+                    st    <= S_RDW;
+                end
             endcase
         end
     end
