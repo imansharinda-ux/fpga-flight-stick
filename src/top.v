@@ -34,4 +34,25 @@ module top (
 
     wire signed [7:0] ail = shape(ax);
     wire signed [7:0] elv = shape(ay);
+
+    reg [1:0] up_s, dn_s;                       // 2-flip-flop synchronisers
+    always @(posedge clk) begin
+        up_s <= {up_s[0], BTNU};
+        dn_s <= {dn_s[0], BTND};
+    end
+
+    reg [6:0]  thr;                             // 0..100
+    reg [20:0] rep;                             // 20 ms step timer
+    always @(posedge clk) begin
+        if (rst) begin
+            thr <= 0;
+            rep <= 0;
+        end else if (rep == 21'd1_999_999) begin
+            rep <= 0;
+            if      (up_s[1] && thr < 7'd100) thr <= thr + 1'b1;
+            else if (dn_s[1] && thr > 7'd0)   thr <= thr - 1'b1;
+        end else begin
+            rep <= rep + 1'b1;
+        end
+    end
 endmodule
