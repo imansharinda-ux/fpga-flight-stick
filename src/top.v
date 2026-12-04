@@ -55,4 +55,12 @@ module top (
             rep <= rep + 1'b1;
         end
     end
+
+    // Throttle bar on the LEDs
+    genvar i;
+    generate
+        for (i = 0; i < 16; i = i + 1) begin : bar
+            assign LED[i] = (thr * 16) > (i * 100);
+        end
+    endgenerate
 endmodule
