@@ -58,6 +58,9 @@ module adxl362_ctrl (
                     start <= 1'b1;
                     st    <= S_RDW;
                 end
+                S_RDW: if (done) begin
+                    st <= S_WAIT;
+                end
             endcase
         end
     end
