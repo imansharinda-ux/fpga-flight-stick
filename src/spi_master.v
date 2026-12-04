@@ -57,7 +57,7 @@ module spi_master (
                     sh   <= sh << 1;
                     mosi <= sh[30];
                     left <= left - 1'b1;
-                    st   <= (left == 6'd0) ? TAIL : LEAD;
+                    st   <= (left == 6'd1) ? TAIL : LEAD;
                 end
                 TAIL: if (tick) begin
                     csn <= 1'b1;
@@ -68,6 +68,7 @@ module spi_master (
                     done <= 1'b1;
                     st   <= IDLE;
                 end
+                default: st <= IDLE;
             endcase
         end
     end
