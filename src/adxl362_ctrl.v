@@ -32,6 +32,8 @@ module adxl362_ctrl (
             st         <= S_WAIT;
             t          <= 0;
             configured <= 1'b0;
+            ax         <= 0;
+            ay         <= 0;
         end else begin
             case (st)
                 S_WAIT: if (t == 20'd999_999) begin
@@ -63,6 +65,8 @@ module adxl362_ctrl (
                     ay <= rxd[15:8];
                     st <= S_WAIT;
                 end
+
+                default: st <= S_WAIT;
             endcase
         end
     end
