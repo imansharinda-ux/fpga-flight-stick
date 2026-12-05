@@ -1,15 +1,17 @@
-module spi_master (
+module spi_master #(
+    parameter HALF = 50
+)(
     input  wire        clk,
     input  wire        rst,
-    input  wire        start,
-    input  wire [5:0]  nbits,
-    input  wire [31:0] tx,
-    output reg  [31:0] rx,
+    input  wire        start,   // pulse high for 1 clock to begin
+    input  wire [5:0]  nbits,   // how many bits in this transfer (24 or 32 here)
+    input  wire [31:0] tx,      // bits to send, starting from bit 31
+    output reg  [31:0] rx,      // bits received (last bit received ends up in rx[0])
     output reg         busy,
-    output reg         done,
+    output reg         done,    // pulses high for 1 clock at the end
     output reg         sclk,
     output reg         mosi,
-    output reg         csn,
+    output reg         csn,     // chip select, active low
     input  wire        miso
 );
     localparam IDLE = 3'd0, LEAD = 3'd1, HI = 3'd2, TAIL = 3'd3, GAP = 3'd4;
@@ -18,9 +20,9 @@ module spi_master (
     reg [7:0]  cnt;
     reg [31:0] sh;
     reg [5:0]  left;
-    reg [1:0]  miso_sync;
+    reg [1:0]  miso_sync;           // 2 flip-flops to safely bring MISO into our clock
 
-    wire tick = (cnt == 8'd49);
+    wire tick = (cnt == HALF - 1);
 
     always @(posedge clk) miso_sync <= {miso_sync[0], miso};
 
