@@ -14,7 +14,7 @@ module adxl362_ctrl (
     wire [31:0] rxd;
     wire        busy, done;
 
-    spi_master spi (
+    spi_master #(.HALF(50)) spi (
         .clk(clk), .rst(rst), .start(start), .nbits(nbits), .tx(txd),
         .rx(rxd), .busy(busy), .done(done),
         .sclk(sclk), .mosi(mosi), .csn(csn), .miso(miso)
