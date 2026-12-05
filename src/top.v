@@ -63,4 +63,25 @@ module top (
             assign LED[i] = (thr * 16) > (i * 100);
         end
     endgenerate
+
+    // Turns a number from -100..100 into 4 characters, e.g. -5 -> "-005"
+    function [31:0] to_ascii;
+        input signed [8:0] v;
+        reg [7:0] m;
+        reg [7:0] sgn;
+        begin
+            if (v < 0) begin sgn = "-"; m = -v; end
+            else       begin sgn = "+"; m =  v; end
+            to_ascii = {sgn, 8'd48 + m / 100, 8'd48 + (m / 10) % 10, 8'd48 + m % 10};
+        end
+    endfunction
+
+    // 19 characters = 152 bits. Character 0 is in the top 8 bits.
+    wire [151:0] msg = {
+        to_ascii({ail[7], ail}), ",",
+        to_ascii({elv[7], elv}), ",",
+        to_ascii({2'b00, thr}),  ",",
+        (SW[0] ? "1" : "0"),     ",",
+        (SW[1] ? "1" : "0"),     8'h0A          // newline
+    };
 endmodule
