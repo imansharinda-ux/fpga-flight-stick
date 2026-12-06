@@ -25,6 +25,25 @@
     <factor>0.03125</factor>
    </chunk>
 
+   <chunk>
+    <name>throttle</name>
+    <type>float</type>
+    <node>/controls/engines/engine[0]/throttle</node>
+    <factor>0.01</factor>
+   </chunk>
+
+   <chunk>
+    <name>flaps</name>
+    <type>float</type>
+    <node>/controls/flight/flaps</node>
+    <factor>1.0</factor>
+   </chunk>
+
+   <chunk>
+    <name>gear</name>
+    <type>bool</type>
+    <node>/controls/gear/gear-down</node>
+   </chunk>
   </input>
  </generic>
 </PropertyList>
