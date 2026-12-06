@@ -23,7 +23,7 @@ module adxl362_ctrl (
     localparam S_WAIT = 3'd0, S_CFG = 3'd1, S_CFGW = 3'd2, S_RD = 3'd3, S_RDW = 3'd4;
 
     reg [2:0]  st;
-    reg [19:0] t;
+    reg [19:0] t;           // 10 ms timer (1,000,000 cycles)
     reg        configured;
 
     always @(posedge clk) begin
@@ -61,8 +61,8 @@ module adxl362_ctrl (
                     st    <= S_RDW;
                 end
                 S_RDW: if (done) begin
-                    ax <= rxd[15:8];
-                    ay <= rxd[7:0];
+                    ax <= rxd[15:8];   // XDATA
+                    ay <= rxd[7:0];    // YDATA
                     st <= S_WAIT;
                 end
 
