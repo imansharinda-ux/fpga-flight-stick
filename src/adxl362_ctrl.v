@@ -61,8 +61,8 @@ module adxl362_ctrl (
                     st    <= S_RDW;
                 end
                 S_RDW: if (done) begin
-                    ax <= rxd[7:0];
-                    ay <= rxd[15:8];
+                    ax <= rxd[15:8];
+                    ay <= rxd[7:0];
                     st <= S_WAIT;
                 end
 
