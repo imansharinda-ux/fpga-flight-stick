@@ -84,4 +84,13 @@ module top (
         (SW[0] ? "1" : "0"),     ",",
         (SW[1] ? "1" : "0"),     8'h0A          // newline
     };
+
+    reg        tx_start;
+    reg  [7:0] tx_byte;
+    wire       tx_busy, tx_done;
+
+    uart_tx #(.CLKS_PER_BIT(868)) uart (
+        .clk(clk), .rst(rst), .start(tx_start), .data(tx_byte),
+        .tx(UART_RXD_OUT), .busy(tx_busy), .done(tx_done)
+    );
 endmodule
