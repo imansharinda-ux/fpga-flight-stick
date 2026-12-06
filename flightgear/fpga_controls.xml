@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+  fpga_controls.xml - FlightGear generic protocol for the Nexys A7 flight stick.
+  The board sends lines like  +012,-005,+080,1,1
+  Copy this file into FlightGear's data/Protocol folder and start FlightGear with
+  --generic=serial,in,50,COM5,115200,fpga_controls
+-->
+<PropertyList>
+ <generic>
+  <input>
+   <line_separator>newline</line_separator>
+   <var_separator>,</var_separator>
+
+   <chunk>
+    <name>aileron</name>
+    <type>float</type>
+    <node>/controls/flight/aileron</node>
+    <factor>0.03125</factor>
+   </chunk>
+
+   <chunk>
+    <name>elevator</name>
+    <type>float</type>
+    <node>/controls/flight/elevator</node>
+    <factor>0.03125</factor>
+   </chunk>
+
+  </input>
+ </generic>
+</PropertyList>
