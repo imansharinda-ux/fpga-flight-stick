@@ -43,6 +43,7 @@ module adxl362_ctrl (
                     t <= t + 1'b1;
                 end
 
+                // Write command 0x0A, address 0x2D, value 0x02 (24 bits)
                 S_CFG: begin
                     txd   <= 32'h0A2D_0200;
                     nbits <= 6'd24;
@@ -54,6 +55,7 @@ module adxl362_ctrl (
                     st         <= S_WAIT;
                 end
 
+                // Read command 0x0B, address 0x08, then clock in 2 bytes (32 bits)
                 S_RD: begin
                     txd   <= 32'h0B08_0000;
                     nbits <= 6'd32;
