@@ -1,3 +1,8 @@
+// spi_master.v
+// SPI mode 0 (clock idles low, data sampled on the rising edge), MSB first.
+// Sends 'nbits' bits from the top of 'tx' and collects the same number of bits into 'rx'.
+// HALF = clock cycles per half SCLK period. 100 MHz / (2*50) = 1 MHz SCLK.
+
 module spi_master #(
     parameter HALF = 50
 )(
@@ -22,7 +27,7 @@ module spi_master #(
     reg [5:0]  left;
     reg [1:0]  miso_sync;           // 2 flip-flops to safely bring MISO into our clock
 
-    wire tick = (cnt == HALF - 1);
+    wire tick = (cnt == HALF - 1);  // half an SCLK period has passed
 
     always @(posedge clk) miso_sync <= {miso_sync[0], miso};
 
@@ -43,18 +48,18 @@ module spi_master #(
                     sh   <= tx;
                     left <= nbits;
                     rx   <= 32'd0;
-                    csn  <= 1'b0;
-                    mosi <= tx[31];
+                    csn  <= 1'b0;        // select the chip
+                    mosi <= tx[31];      // first bit ready before the first rising edge
                     busy <= 1'b1;
                     cnt  <= 0;
                     st   <= LEAD;
                 end
-                LEAD: if (tick) begin
+                LEAD: if (tick) begin    // rising edge: read one bit
                     sclk <= 1'b1;
                     rx   <= {rx[30:0], miso_sync[1]};
                     st   <= HI;
                 end
-                HI: if (tick) begin
+                HI: if (tick) begin      // falling edge: put out the next bit
                     sclk <= 1'b0;
                     sh   <= sh << 1;
                     mosi <= sh[30];
@@ -62,7 +67,7 @@ module spi_master #(
                     st   <= (left == 6'd1) ? TAIL : LEAD;
                 end
                 TAIL: if (tick) begin
-                    csn <= 1'b1;
+                    csn <= 1'b1;         // deselect the chip
                     st  <= GAP;
                 end
                 GAP: if (tick) begin
