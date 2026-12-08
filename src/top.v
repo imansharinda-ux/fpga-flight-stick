@@ -97,6 +97,7 @@ module top (
     localparam S_IDLE = 2'd0, S_LOAD = 2'd1, S_WT = 2'd2;
 
     reg [21:0]  fcnt;      // 3,333,333 cycles = 1/30 s
+    reg [151:0] frame;     // frozen copy of msg while sending
     reg [4:0]   idx;       // which character (0..18)
     reg [1:0]   sst;
 
@@ -110,16 +111,17 @@ module top (
             fcnt <= (fcnt == 22'd3_333_332) ? 22'd0 : fcnt + 1'b1;
             case (sst)
                 S_IDLE: if (fcnt == 0) begin
+                    frame <= msg;
                     idx   <= 0;
                     sst   <= S_LOAD;
                 end
                 S_LOAD: begin
-                    tx_byte  <= msg[151 - idx*8 -: 8];
+                    tx_byte  <= frame[151 - idx*8 -: 8];
                     tx_start <= 1'b1;
                     sst      <= S_WT;
                 end
                 S_WT: if (tx_done) begin
-                    if (idx == 5'd19) sst <= S_IDLE;
+                    if (idx == 5'd18) sst <= S_IDLE;
                     else begin
                         idx <= idx + 1'b1;
                         sst <= S_LOAD;
