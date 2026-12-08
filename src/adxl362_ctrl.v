@@ -1,3 +1,10 @@
+// adxl362_ctrl.v
+// Talks to the ADXL362 accelerometer on the Nexys A7.
+// 1. Waits 10 ms after power-up.
+// 2. Writes POWER_CTL (reg 0x2D) = 0x02  -> start measuring.
+// 3. Every 10 ms reads XDATA (0x08) and YDATA (0x09): 8-bit signed values.
+//    At the default +/-2 g range, 1 g is about 64 counts.
+
 module adxl362_ctrl (
     input  wire              clk,
     input  wire              rst,
