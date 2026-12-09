@@ -1,3 +1,15 @@
+// top.v  -  FPGA flight controls for FlightGear (Nexys A7)
+//
+// Tilt the board  -> aileron (roll) and elevator (pitch)
+// BTNU / BTND     -> throttle up / down (0..100), shown as a bar on the 16 LEDs
+// SW0             -> flaps   (0 = up, 1 = down)
+// SW1             -> landing gear (0 = up, 1 = down)
+//
+// 30 times a second the board sends one text line over the USB-UART (115200 baud):
+//   +012,-005,+080,1,1\n
+//   aileron, elevator, throttle, flaps, gear
+// FlightGear's "generic protocol" file (fpga_controls.xml) scales these numbers.
+
 module top (
     input  wire        CLK100MHZ,
     input  wire        CPU_RESETN,     // red reset button, active low
@@ -14,6 +26,7 @@ module top (
     wire clk = CLK100MHZ;
     wire rst = ~CPU_RESETN;
 
+    // ---------------- 1. Accelerometer ----------------
     wire signed [7:0] ax, ay;
 
     adxl362_ctrl acc (
@@ -35,6 +48,7 @@ module top (
     wire signed [7:0] ail = shape(ax);
     wire signed [7:0] elv = shape(ay);
 
+    // ---------------- 2. Throttle buttons ----------------
     reg [1:0] up_s, dn_s;                       // 2-flip-flop synchronisers
     always @(posedge clk) begin
         up_s <= {up_s[0], BTNU};
@@ -64,6 +78,7 @@ module top (
         end
     endgenerate
 
+    // ---------------- 3. Build the text line ----------------
     // Turns a number from -100..100 into 4 characters, e.g. -5 -> "-005"
     function [31:0] to_ascii;
         input signed [8:0] v;
@@ -85,6 +100,7 @@ module top (
         (SW[1] ? "1" : "0"),     8'h0A          // newline
     };
 
+    // ---------------- 4. Send it 30 times a second ----------------
     reg        tx_start;
     reg  [7:0] tx_byte;
     wire       tx_busy, tx_done;
